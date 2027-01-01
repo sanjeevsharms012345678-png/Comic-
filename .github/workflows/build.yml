@@ -148,4 +148,24 @@ jobs:
             if [ "${{ steps.release_build.outputs.built }}" = "true" ]; then
               echo "- **Direct Release APK Link:** ${{ github.server_url }}/${{ github.repository }}/releases/download/latest/app-release.apk"
             fi
-          } >> "$GITHUB_STEP_SUMMARY"
+    - name: Setup Java JDK
+  uses: actions/setup-java@v4
+  with:
+  distribution: temurin
+  java-version: '17'
+
+- name: Setup Android SDK
+  uses: android-actions/setup-android@v3
+
+- name: Install Android SDK
+  shell: bash
+  run: |
+  sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+  yes | sdkmanager --licenses
+
+- name: Verify SDK
+  run: |
+  echo "ANDROID_HOME=$ANDROID_HOME"
+  echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+  adb version
+  sdkmanager --list_installed
