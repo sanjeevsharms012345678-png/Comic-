@@ -1,0 +1,6 @@
+{
+  "name": "Comic World",
+  "description": "Multilingual comics reader supporting 12 languages, JPG/PNG/WebP/PDF reading, and offline resumable downloads.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
