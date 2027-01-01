@@ -1,57 +1,31 @@
 # COMIC WORLD – Multilingual Comics Reader
 
-A complete Android comics reader built with **Kotlin**, **Jetpack Compose**, **Material 3**, **Room**, **DataStore**, **OkHttp**, and Android's native **`PdfRenderer` / `PdfDocument`**.
-
 - **App Name:** `COMIC WORLD`
-- **Application ID:** `com.comicworld.reader`
-- **APK Output Paths:**
-  - Debug APK: `app/build/outputs/apk/debug/app-debug.apk`
-  - Signed Release APK: `app/build/outputs/apk/release/app-release.apk`
-
-## Features
-- **12 Languages** including **Hindi (हिंदी)**, **English**, Japanese, Korean, Chinese, Bengali, Tamil, Telugu, Marathi, Spanish, French, and Arabic (RTL).
-- **Library & Live Public-Domain Explore** (Internet Archive `archive.org`) + local **PDF / JPG / PNG / WebP** file import.
-- **Comic Reader**: Vertical smooth scroll, horizontal page swipe, Next/Previous buttons, page scrubber, pinch/double-tap/button zoom, panning, and full-screen reading mode.
-- **Offline Download Manager**: Download full comics or individual chapters in WebP/PNG/JPG/PDF with progress bar, pause, resume, retry, and delete.
-- **Dark & Light Themes** + custom adaptive launcher icon.
+- **Package ID:** `com.comicworld.reader`
+- **Gradle:** `9.3.1` | **AGP:** `9.1.1` | **Kotlin:** `2.4.21`
+- **SDK:** `compileSdk 37` (`android-37.0`), `targetSdk 37`, `minSdk 24`
+- **JDK:** `17` (Temurin)
+- **GitHub Actions Workflow:** `.github/workflows/build.yml`
+- **Artifact Name:** `COMIC-WORLD-ANDROID-APK`
 
 ---
 
-## मोबाइल से APK डाउनलोड और इंस्टॉल करने की आसान हिंदी गाइड
+## मोबाइल से APK बनाने और डाउनलोड करने की सरल हिंदी गाइड
 
-1. **GitHub पर कोड भेजें**
-   - AI Studio में नीचे दिए गए **GitHub** बटन पर टैप करके इस प्रोजेक्ट को अपने GitHub खाते में Push करें।
+1. **GitHub पर प्रोजेक्ट Push करें**
+   - AI Studio में **GitHub** बटन दबाकर यह पूरा प्रोजेक्ट अपने GitHub Repository की **`main`** branch में Push करें।
 2. **GitHub Actions खोलें**
-   - अपने मोबाइल ब्राउज़र (Chrome) में GitHub Repository खोलें।
+   - अपने Android मोबाइल के Chrome ब्राउज़र में अपनी GitHub Repository खोलें।
    - ऊपर **Actions** टैब पर टैप करें।
-   - **Build COMIC WORLD APK** नाम के latest workflow को खोलें (हरा ✅ टिक आने का इंतज़ार करें — लगभग 3 से 5 मिनट लगते हैं)।
-3. **APK डाउनलोड करें**
-   - नीचे स्क्रॉल करके **Artifacts** सेक्शन में जाएँ।
-   - **`COMIC-WORLD-APK`** पर टैप करके ZIP फाइल डाउनलोड करें।
-   - डाउनलोड हुई ZIP फाइल को **Files / File Manager** ऐप से Extract (Unzip) करें।
-   - अंदर आपको दो फाइलें मिलेंगी:
-     - `app-debug.apk`
-     - `app-release.apk` (Signed Release APK — इसे इंस्टॉल करें)
-4. **मोबाइल में इंस्टॉल करें**
-   - `app-release.apk` पर टैप करें।
-   - अगर **Unknown Apps / अज्ञात स्रोत** की अनुमति मांगे, तो **Settings → Allow from this source** चालू करें।
-   - **Install** पर टैप करें — **COMIC WORLD** आपके फोन में खुल जाएगा!
-
-### स्थायी Release Signing Secrets (वैकल्पिक — Play Store के लिए)
-GitHub Repository → **Settings → Secrets and variables → Actions** में ये 3 Secrets जोड़ने पर Workflow हर बार आपकी अपनी permanently signed Release Key इस्तेमाल करेगा:
-- `KEYSTORE_BASE64`: अपनी `.jks` फाइल का Base64 टेक्स्ट (alias: `upload`)
-- `STORE_PASSWORD`: Keystore पासवर्ड
-- `KEY_PASSWORD`: Key पासवर्ड
-
-*(Secrets न होने पर भी Workflow एक अस्थायी secure key से signed `app-release.apk` बना देगा ताकि आप तुरंत मोबाइल पर इंस्टॉल कर सकें।)*
-
----
-
-## Build Locally (Gradle)
-```bash
-chmod +x ./gradlew
-export KEYSTORE_PATH=/path/to/my-upload-key.jks
-export STORE_PASSWORD=your_store_password
-export KEY_PASSWORD=your_key_password
-./gradlew assembleDebug assembleRelease
-```
+   - बाईं ओर (या ड्रॉपडाउन में) **`COMIC WORLD APK Builder`** चुनें।
+   - Push करते ही build अपने-आप शुरू हो जाता है। चाहें तो **Run workflow → Run workflow** दबाकर खुद भी शुरू कर सकते हैं।
+3. **Build पूरा होने का इंतज़ार करें**
+   - हरा ✅ टिक दिखने तक प्रतीक्षा करें (लगभग 3–5 मिनट)।
+   - अगर कोई लाल ❌ error आए, तो उस step पर टैप करके exact log देख सकते हैं।
+4. **APK डाउनलोड करें**
+   - उस completed workflow run के अंदर नीचे **Artifacts** सेक्शन में जाएँ।
+   - **`COMIC-WORLD-ANDROID-APK`** पर टैप करें — एक `.zip` फ़ाइल डाउनलोड होगी।
+   - **Files / File Manager** ऐप से उसे **Extract / Unzip** करें — अंदर `app-debug.apk` मिलेगा।
+5. **मोबाइल में इंस्टॉल करें**
+   - `app-debug.apk` पर टैप करें।
+   - अगर पूछे तो **Settings → Allow from this source (अज्ञात स्रोत)** चालू करें और **Install** दबाएँ।

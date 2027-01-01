@@ -1,41 +1,53 @@
-name: Build COMIC WORLD APK
+name: COMIC WORLD APK Builder
 
 on:
-  push:
-    branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
   workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
 
 jobs:
-  build-apk:
+  build:
+    name: Build Android APK
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Source
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Setup JDK
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK components (API 37)
+      - name: Install Android SDK Components
         run: |
           yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;36.0.0" || sdkmanager "platform-tools"
+          sdkmanager --install "platform-tools" "platforms;android-37.0" "build-tools;36.0.0"
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Verify Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          adb version
+          sdkmanager --list_installed
 
-      - name: Ensure Gradle wrapper is executable
-        run: chmod +x ./gradlew
+      - name: Validate Project
+        run: |
+          test -f settings.gradle || test -f settings.gradle.kts
+          test -f gradlew
+          test -f gradle/wrapper/gradle-wrapper.jar
+          test -f gradle/wrapper/gradle-wrapper.properties
+          test -d app
 
-      - name: Prepare debug keystore
+      - name: Prepare Debug Keystore
         run: |
           if [ ! -f debug.keystore ]; then
             if [ -f debug.keystore.base64 ]; then
@@ -52,52 +64,23 @@ jobs:
                 -dname "CN=Android Debug,O=Android,C=US"
             fi
           fi
+          test -f debug.keystore
 
-      - name: Prepare release signing keystore
-        id: signing
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      - name: Make Gradle Executable
+        run: chmod +x gradlew
+
+      - name: Build APK
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Verify APK
         run: |
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/my-upload-key.jks"
-            echo "KEYSTORE_PATH=$RUNNER_TEMP/my-upload-key.jks" >> "$GITHUB_ENV"
-            echo "STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
-            echo "KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
-            echo "Using repository release signing secrets."
-          else
-            GEN_PASS=$(openssl rand -hex 16)
-            echo "::add-mask::$GEN_PASS"
-            keytool -genkeypair -noprompt \
-              -keystore "$RUNNER_TEMP/my-upload-key.jks" \
-              -storepass "$GEN_PASS" \
-              -alias upload \
-              -keypass "$GEN_PASS" \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -dname "CN=COMIC WORLD,O=ComicWorld,C=IN"
-            echo "KEYSTORE_PATH=$RUNNER_TEMP/my-upload-key.jks" >> "$GITHUB_ENV"
-            echo "STORE_PASSWORD=$GEN_PASS" >> "$GITHUB_ENV"
-            echo "KEY_PASSWORD=$GEN_PASS" >> "$GITHUB_ENV"
-            echo "::warning::No release keystore secrets found. Generated an ephemeral release signing key for this installable APK. Add KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD secrets for permanent Play Store signing."
-          fi
+          find app/build/outputs/apk -name "*.apk" -type f -exec ls -lh {} \;
+          test -n "$(find app/build/outputs/apk -name "*.apk" -type f -print -quit)"
 
-      - name: Build Debug and Release APKs
-        run: ./gradlew assembleDebug assembleRelease --no-daemon --stacktrace
-
-      - name: Verify APK outputs
-        run: |
-          ls -lh app/build/outputs/apk/debug/*.apk
-          ls -lh app/build/outputs/apk/release/*.apk
-
-      - name: Upload COMIC WORLD APKs
+      - name: Upload Downloadable APK
         uses: actions/upload-artifact@v4
         with:
-          name: COMIC-WORLD-APK
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/release/*.apk
+          name: COMIC-WORLD-ANDROID-APK
+          path: app/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 30
