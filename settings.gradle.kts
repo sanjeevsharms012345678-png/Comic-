@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Comic World"
+rootProject.name = "COMIC WORLD"
 
 include(":app")
